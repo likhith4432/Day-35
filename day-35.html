@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Enhanced Countdown Timer</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --text: #222222;
+      --primary: #007bff;
+    }
+
+    body.dark {
+      --bg: #121212;
+      --text: #f0f0f0;
+      --primary: #4dabf7;
+    }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      text-align: center;
+      padding: 40px 20px;
+      transition: background 0.3s, color 0.3s;
+    }
+
+    h1 {
+      margin-bottom: 10px;
+    }
+
+    #label-display {
+      font-style: italic;
+      margin-bottom: 20px;
+      color: var(--primary);
+    }
+
+    #timer {
+      font-size: 64px;
+      font-weight: bold;
+      margin: 20px 0;
+    }
+
+    input, button {
+      padding: 10px;
+      font-size: 16px;
+      margin: 5px;
+    }
+
+    input[type="number"] {
+      width: 80px;
+    }
+
+    .controls {
+      margin-top: 15px;
+    }
+
+    .dark-toggle {
+      margin-top: 30px;
+    }
+
+    @media (max-width: 500px) {
+      #timer {
+        font-size: 48px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>⏳ Enhanced Countdown Timer</h1>
+
+  <div>
+    <input type="text" id="label" placeholder="Timer Label (optional)" />
+    <br/>
+    <input type="number" id="minutes" min="1" placeholder="Minutes" />
+    <button onclick="startTimer()">Start</button>
+  </div>
+
+  <div id="label-display"></div>
+  <div id="timer">00:00</div>
+
+  <div class="controls">
+    <button onclick="stopTimer()">Stop</button>
+    <button onclick="resumeTimer()">Resume</button>
+    <button onclick="resetTimer()">Reset</button>
+  </div>
+
+  <div class="dark-toggle">
+    <button onclick="toggleDarkMode()">🌙 Toggle Dark Mode</button>
+  </div>
+
+  <!-- Sound alert -->
+  <audio id="alert-sound" src="https://www.soundjay.com/buttons/sounds/beep-07.mp3" preload="auto"></audio>
+
+  <script>
+    let countdown;
+    let timeLeft = 0;
+    let isRunning = false;
+
+    function startTimer() {
+      const mins = parseInt(document.getElementById("minutes").value);
+      const label = document.getElementById("label").value;
+
+      if (isNaN(mins) || mins <= 0) {
+        alert("Please enter a valid number of minutes.");
+        return;
+      }
+
+      timeLeft = mins * 60;
+      document.getElementById("label-display").textContent = label ? `⏱ ${label}` : "";
+
+      updateDisplay();
+      clearInterval(countdown);
+      countdown = setInterval(tick, 1000);
+      isRunning = true;
+    }
+
+    function tick() {
+      if (timeLeft > 0) {
+        timeLeft--;
+        updateDisplay();
+      } else {
+        clearInterval(countdown);
+        isRunning = false;
+        document.getElementById("alert-sound").play();
+        alert("⏰ Time's up!");
+      }
+    }
+
+    function stopTimer() {
+      clearInterval(countdown);
+      isRunning = false;
+    }
+
+    function resumeTimer() {
+      if (!isRunning && timeLeft > 0) {
+        countdown = setInterval(tick, 1000);
+        isRunning = true;
+      }
+    }
+
+    function resetTimer() {
+      clearInterval(countdown);
+      timeLeft = 0;
+      isRunning = false;
+      document.getElementById("timer").textContent = "00:00";
+      document.getElementById("label-display").textContent = "";
+      document.getElementById("minutes").value = "";
+      document.getElementById("label").value = "";
+    }
+
+    function updateDisplay() {
+      const minutes = Math.floor(timeLeft / 60);
+      const seconds = timeLeft % 60;
+      document.getElementById("timer").textContent =
+        String(minutes).padStart(2, "0") + ":" + String(seconds).padStart(2, "0");
+    }
+
+    function toggleDarkMode() {
+      document.body.classList.toggle("dark");
+    }
+  </script>
+</body>
+</html>
